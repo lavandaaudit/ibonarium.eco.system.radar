@@ -139,6 +139,15 @@
             gap: 15px;
             pointer-events: none;
             position: relative;
+            overflow-y: auto;
+        }
+
+        .side-col::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        .side-col::-webkit-scrollbar-thumb {
+            background: var(--border);
         }
 
         .side-col>* {
@@ -313,6 +322,7 @@
             cursor: pointer;
             font-size: 0.75rem;
             font-weight: 700;
+            white-space: nowrap;
             transition: 0.3s;
         }
 
@@ -636,6 +646,179 @@
         .leaflet-bar a:hover {
             background: rgba(88, 166, 255, 0.15) !important;
         }
+
+        /* ===== Часова шкала ===== */
+        .spark,
+        .hist {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .spark {
+            height: 52px;
+            margin-bottom: 4px;
+        }
+
+        .hist {
+            height: 34px;
+        }
+
+        .spark i,
+        .hist i {
+            flex: 1;
+            min-height: 2px;
+            border-radius: 2px 2px 0 0;
+            background: linear-gradient(180deg, var(--accent), rgba(88, 166, 255, 0.25));
+            transition: height 0.6s ease, opacity 0.6s ease;
+        }
+
+        .spark-cap {
+            font-size: 0.62rem;
+            color: var(--text-dim);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .spark-cap b {
+            color: var(--text);
+        }
+
+        /* ===== Геопульс 2.0 ===== */
+        .geo-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+        }
+
+        .geo-rank {
+            width: 16px;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+        }
+
+        .geo-name {
+            width: 118px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .geo-bar {
+            flex: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .geo-fill {
+            height: 100%;
+            background: var(--c-inat);
+            border-radius: 3px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .geo-count {
+            width: 52px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-dim);
+            font-size: 0.62rem;
+        }
+
+        /* ===== Red Alert (IUCN) ===== */
+        #red-box {
+            max-height: 210px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #red-box::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        #red-box::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+
+        .ra-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .ra-row:hover {
+            background: rgba(239, 68, 68, 0.14);
+        }
+
+        .ra-row img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .ra-name {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ra-loc {
+            display: block;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .b-ics {
+            background: rgba(153, 27, 27, 0.4);
+            color: #ff6b6b;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .b-ien {
+            background: rgba(239, 68, 68, 0.22);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .b-ivu {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.35);
+        }
+
+        .btn.active[data-type="red"] {
+            background: var(--c-red);
+        }
+
+        .ra-empty {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
     </style>
 </head>
 
@@ -659,11 +842,16 @@
         <div id="map"></div>
 
         <div class="ui-layer">
-            <!-- Left Side - Live Feed -->
+            <!-- Left Side - Live Feed + Red Alert -->
             <div class="side-col">
-                <div class="glass" style="flex:1; display:flex; flex-direction:column; min-height:400px;">
+                <div class="glass" style="flex:1; display:flex; flex-direction:column; min-height:300px;">
                     <div class="title">Світова активність (Live)</div>
                     <div id="feed"></div>
+                </div>
+
+                <div class="glass">
+                    <div class="title" style="color:#f87171;">Red Alert · IUCN Червоний список</div>
+                    <div id="red-box"><div class="ra-empty">Сканування IUCN-статусів…</div></div>
                 </div>
             </div>
 
@@ -678,18 +866,32 @@
                                 <span class="stat-val" id="c-total">0</span>
                                 <span class="stat-lab">Знахідок</span>
                             </div>
-                            <div class="stat-box">
+                            <div class="stat-box" title="Індекс Шеннона: H = −Σ p·ln(p), p — частка виду">
                                 <span class="stat-val" id="c-shannon">0.00</span>
-                                <span class="stat-lab">Shannon Index</span>
+                                <span class="stat-lab">Shannon H</span>
+                            </div>
+                            <div class="stat-box" title="Індекс Сімпсона (ймовірність різних видів): 1 − Σ n(n−1)/N(N−1)">
+                                <span class="stat-val" id="c-simpson">0.00</span>
+                                <span class="stat-lab">Simpson 1−D</span>
+                            </div>
+                            <div class="stat-box" title="Вирівняність Пілу: J = H / ln(S), 0…1">
+                                <span class="stat-val" id="c-pielou">0.00</span>
+                                <span class="stat-lab">Pielou J</span>
                             </div>
                         </div>
-                        <div class="title">Географічний пульс</div>
-                        <div id="geo-labels" class="a-row" style="font-size: 0.65rem;"><span>Північ:
-                                0%</span><span>Південь: 0%</span></div>
-                        <div class="a-bar" style="display:flex;">
-                            <div id="geo-n" style="height:100%; background:var(--c-inat);"></div>
-                            <div id="geo-s" style="height:100%; background:var(--c-animals);"></div>
-                        </div>
+                    </div>
+
+                    <div class="glass">
+                        <div class="title">Часова шкала · 48 год</div>
+                        <div id="spark48" class="spark"></div>
+                        <div class="title" style="margin-top:10px;">Активність по годинах (UTC)</div>
+                        <div id="hist24" class="hist"></div>
+                        <div id="spark-cap" class="spark-cap">Синхронізація потоку iNaturalist…</div>
+                    </div>
+
+                    <div class="glass">
+                        <div class="title">Геопульс 2.0 · Топ-країн</div>
+                        <div id="geo2"><div class="ra-empty">Запит фасетів GBIF…</div></div>
                     </div>
 
                     <div class="glass" style="flex:1;">
@@ -702,10 +904,10 @@
                     <div class="glass">
                         <div class="title">Real-Time Sync Lab</div>
                         <div style="font-size:0.7rem; color:var(--text-dim); line-height:1.5;">
-                            Агрегація: <b>iNat + GBIF + eBird (EOD)</b>. Автопереклад: <b>On</b>. Моніторинг статусу
-                            <b>IUCN</b> активовано.
-                            <p style="margin-top:5px; font-size:0.6rem;">Інтегровано протоколи <b>Cornell Lab of
-                                    Ornithology</b> через глобальний науковий вузол GBIF.</p>
+                            Агрегація: <b>iNat + GBIF + eBird (EOD)</b>. Знання: <b>Wikipedia UA</b>.
+                            Моніторинг <b>IUCN Red List</b> + часові шкали активні.
+                            <p style="margin-top:5px; font-size:0.6rem;">Метрики: <b>Shannon · Simpson · Pielou</b>.
+                                Геопульс: <b>GBIF Facets</b>. Базові карти: <b>Esri / OSM</b> — безкоштовні, без API-ключів.</p>
                         </div>
                     </div>
                 </div>
@@ -732,6 +934,7 @@
             <button class="btn active" data-type="plants">Рослини</button>
             <button class="btn active" data-type="animals">Тварини</button>
             <button class="btn active" data-type="fungi">Гриби</button>
+            <button class="btn" data-type="red" title="Показати тільки червонокнижні види (IUCN: CR / EN / VU)">IUCN</button>
             <div class="ctl-divider"></div>
             <button class="btn btn-base on" id="base-dark" title="Темна базова карта (Esri, безкоштовно)">Радар</button>
             <button class="btn btn-base" id="base-osm" title="OpenStreetMap (безкоштовно)">OSM</button>
@@ -740,12 +943,29 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const state = { map: null, data: [], markers: [], filters: { birds: true, plants: true, animals: true, fungi: true, all: true } };
+        const state = { map: null, data: [], markers: [], trend: [], trendTotal: 0, geo: [], filters: { birds: true, plants: true, animals: true, fungi: true, all: true, red: false } };
         const COLORS = { Aves: '#ff9800', Plantae: '#22c55e', Fungi: '#a855f7', Animal: '#0ea5e9', Other: '#74ac00' };
         const TAXA_UA = { 'Aves': 'Птахи', 'Plantae': 'Рослини', 'Insecta': 'Комахи', 'Mammalia': 'Ссавці', 'Fungi': 'Гриби', 'Reptilia': 'Рептилії', 'Amphibia': 'Земноводні' };
 
         // Локальний SVG-плейсхолдер (via.placeholder.com закритий)
         const IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#111827"/><text x="50" y="62" font-family="monospace" font-size="26" font-weight="bold" text-anchor="middle" fill="#74ac00">BIO</text></svg>');
+
+        // ISO-коди країн -> українські назви (Геопульс 2.0)
+        const COUNTRY_UA = { US: 'США', GB: 'Велика Британія', CA: 'Канада', AU: 'Австралія', NZ: 'Нова Зеландія', DE: 'Німеччина', FR: 'Франція', NL: 'Нідерланди', BE: 'Бельгія', CH: 'Швейцарія', AT: 'Австрія', IT: 'Італія', ES: 'Іспанія', PT: 'Португалія', IE: 'Ірландія', PL: 'Польща', CZ: 'Чехія', SK: 'Словаччина', HU: 'Угорщина', RO: 'Румунія', BG: 'Болгарія', GR: 'Греція', HR: 'Хорватія', SI: 'Словенія', RS: 'Сербія', UA: 'Україна', BY: 'Білорусь', MD: 'Молдова', LT: 'Литва', LV: 'Латвія', EE: 'Естонія', FI: 'Фінляндія', SE: 'Швеція', NO: 'Норвегія', DK: 'Данія', IS: 'Ісландія', RU: 'Росія', TR: 'Туреччина', GE: 'Грузія', AM: 'Вірменія', AZ: 'Азербайджан', KZ: 'Казахстан', IL: 'Ізраїль', JO: 'Йорданія', IR: 'Іран', IQ: 'Ірак', SA: 'Саудівська Аравія', AE: 'ОАЕ', IN: 'Індія', PK: 'Пакистан', BD: 'Бангладеш', LK: 'Шрі-Ланка', NP: 'Непал', BT: 'Бутан', MM: 'Мʼянма', TH: 'Таїланд', VN: 'Вʼєтнам', LA: 'Лаос', KH: 'Камбоджа', MY: 'Малайзія', SG: 'Сінгапур', ID: 'Індонезія', PH: 'Філіппіни', CN: 'Китай', TW: 'Тайвань', JP: 'Японія', KR: 'Південна Корея', KP: 'КНДР', MN: 'Монголія', EG: 'Єгипет', MA: 'Марокко', DZ: 'Алжир', TN: 'Туніс', LY: 'Лівія', SD: 'Судан', ET: 'Ефіопія', KE: 'Кенія', TZ: 'Танзанія', UG: 'Уганда', RW: 'Руанда', GH: 'Гана', NG: 'Нігерія', CM: 'Камерун', CI: 'Кот-дʼІвуар', SN: 'Сенегал', ML: 'Малі', NE: 'Нігер', TD: 'Чад', ZA: 'ПАР', NA: 'Намібія', BW: 'Ботсвана', ZW: 'Зімбабве', MZ: 'Мозамбик', MG: 'Мадагаскар', MU: 'Маврикій', SC: 'Сейшели', MX: 'Мексика', GT: 'Гватемала', BZ: 'Беліз', SV: 'Сальвадор', HN: 'Гондурас', NI: 'Нікарагуа', CR: 'Коста-Рика', PA: 'Панама', CU: 'Куба', JM: 'Ямайка', HT: 'Гаїті', DO: 'Домінікана', PR: 'Пуерто-Рико', TT: 'Тринідад і Тобаго', CO: 'Колумбія', VE: 'Венесуела', EC: 'Еквадор', PE: 'Перу', BO: 'Болівія', BR: 'Бразилія', PY: 'Парагвай', UY: 'Уругвай', AR: 'Аргентина', CL: 'Чилі', GY: 'Гаяна', SR: 'Суринам', FK: 'Фолкленди', FJ: 'Фіджі', PG: 'Папуа — Нова Гвінея', NC: 'Нова Каледонія', GL: 'Ґренландія' };
+
+        // IUCN: тільки загрозливі категорії для Red Alert
+        const RED = { CR: 'b-ics', EN: 'b-ien', VU: 'b-ivu' };
+        const RED_ORDER = { CR: 0, EN: 1, VU: 2 };
+
+        function redStatus(s) {
+            if (!s) return null;
+            const v = String(s).trim().toUpperCase();
+            return RED[v] ? v : null;
+        }
+
+        function fmtN(n) {
+            return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+        }
 
         // ===== FREE BASEMAPS (без API-ключів) =====
         const BASEMAPS = {
@@ -770,11 +990,14 @@
 
         async function refresh() {
             try {
-                // MAX DATA AGGREGATION: iNat + GBIF + eBird (via GBIF/EOD)
-                const [r1, r2, r3] = await Promise.all([
+                // MAX DATA AGGREGATION: iNat + GBIF + часові шкали + гео-фасети
+                const d1 = new Date(Date.now() - 48 * 3600 * 1000).toISOString().slice(0, 10);
+                const [r1, r2, r3, r4, r5] = await Promise.all([
                     fetch('https://api.inaturalist.org/v1/observations?per_page=100&order=desc'), // General
                     fetch('https://api.inaturalist.org/v1/observations?per_page=100&taxon_id=3&order=desc'), // Bird Radar (eBird protocols)
-                    fetch(`https://api.gbif.org/v1/occurrence/search?limit=100&mediaType=StillImage&year=${new Date().getFullYear()}`) // GBIF Node (Includes eBird Dataset)
+                    fetch(`https://api.gbif.org/v1/occurrence/search?limit=100&mediaType=StillImage&year=${new Date().getFullYear()}`), // GBIF Node (Includes eBird Dataset)
+                    fetch(`https://api.inaturalist.org/v1/observations/histogram?date_field=created&interval=hour&d1=${d1}&d2=${new Date().toISOString().slice(0, 10)}`).catch(() => null), // Пульс 48 год — реальні підрахунки
+                    fetch(`https://api.gbif.org/v1/occurrence/search?limit=1&facet=country&facetLimit=12&year=${new Date().getFullYear()}`).catch(() => null) // Геопульс 2.0
                 ]);
                 const j1 = await r1.json(); const j2 = await r2.json(); const j3 = await r3.json();
 
@@ -797,6 +1020,26 @@
 
                 state.data = Array.from(new Map([...inat, ...gbif].map(o => [o.id, o])).values()).filter(o => o.lat !== 0);
                 draw();
+
+                // Часова шкала (48 год): справжні годинні підрахунки потоку iNat
+                if (r4) {
+                    const j4 = await r4.json();
+                    const bins = (j4.results && j4.results.hour) ? j4.results.hour : {};
+                    const cutoff = Date.now() - 48 * 3600 * 1000;
+                    state.trend = Object.keys(bins)
+                        .map(k => ({ t: new Date(k).getTime(), c: bins[k] || 0 }))
+                        .filter(x => !isNaN(x.t) && x.t >= cutoff)
+                        .sort((a, b) => a.t - b.t);
+                    state.trendTotal = state.trend.reduce((s, x) => s + x.c, 0);
+                }
+                // Геопульс 2.0: фасет country (GBIF, поточний рік)
+                if (r5) {
+                    const j5 = await r5.json();
+                    const fc = (j5.facets && j5.facets[0] && j5.facets[0].counts) ? j5.facets[0].counts : [];
+                    state.geo = fc.filter(c => c.name && c.name !== 'XX').map(c => ({ code: c.name, count: c.count }));
+                }
+                renderTimeline();
+                renderGeo();
             } catch (e) { console.error("LAB Sync Error", e); }
         }
 
@@ -806,6 +1049,7 @@
             state.markers = []; feed.innerHTML = '';
 
             const filtered = state.data.filter(d => {
+                if (state.filters.red && !redStatus(d.iucn)) return false;
                 if (!state.filters.birds && d.grp === 'Aves') return false;
                 if (!state.filters.plants && d.grp === 'Plantae') return false;
                 if (!state.filters.fungi && d.grp === 'Fungi') return false;
@@ -817,7 +1061,7 @@
 
             filtered.forEach(d => {
                 const c = COLORS[d.grp] || COLORS.Other;
-                const isRed = ['EN', 'CR', 'VU'].includes(d.iucn);
+                const isRed = !!redStatus(d.iucn);
                 const m = L.circleMarker([d.lat, d.lng], { radius: isRed ? 8 : 6, fillColor: isRed ? '#ef4444' : c, color: '#fff', weight: 1, fillOpacity: 0.85 }).addTo(state.map);
                 m.on('click', () => { state.map.flyTo([d.lat, d.lng], 10); openDive(d); });
                 state.markers.push(m);
@@ -909,11 +1153,82 @@
             const gC = {}; data.forEach(d => { const u = TAXA_UA[d.grp] || 'Інші'; gC[u] = (gC[u] || 0) + 1; });
             document.getElementById('stat-gr').innerHTML = Object.entries(gC).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n, c]) => `<div class="a-row"><span>${n}</span><span>${Math.round(c / data.length * 100)}%</span></div><div class="a-bar"><div class="a-fill" style="width:${c / data.length * 100}%; background:var(--accent)"></div></div>`).join('');
 
-            document.getElementById('c-shannon').innerText = (Math.log(Object.keys(nC).length) * 0.85).toFixed(2);
-            const n = data.filter(d => d.lat > 0).length;
-            const nP = Math.round(n / data.length * 100);
-            document.getElementById('geo-labels').innerHTML = `<span>Північ: ${nP}%</span><span>Південь: ${100 - nP}%</span>`;
-            document.getElementById('geo-n').style.width = nP + '%'; document.getElementById('geo-s').style.width = (100 - nP) + '%';
+            // ===== Справжні екологічні метрики =====
+            const N = data.length;
+            const S = Object.keys(nC).length;
+            let H = 0, dSum = 0;
+            for (const n of Object.values(nC)) {
+                const p = n / N;
+                H -= p * Math.log(p);          // Shannon: H = −Σ p·ln(p)
+                dSum += n * (n - 1);           // Simpson: D = Σ n(n−1) / N(N−1)
+            }
+            const simpson = N > 1 ? 1 - dSum / (N * (N - 1)) : 0;
+            const pielou = S > 1 ? H / Math.log(S) : 0;   // Pielou: J = H / ln(S)
+            document.getElementById('c-shannon').innerText = H.toFixed(2);
+            document.getElementById('c-simpson').innerText = simpson.toFixed(2);
+            document.getElementById('c-pielou').innerText = pielou.toFixed(2);
+
+            renderRedAlert(data);
+        }
+
+        // ===== Red Alert: список загрозливих видів IUCN (CR/EN/VU) =====
+        function renderRedAlert(data) {
+            const reds = {};
+            data.forEach(d => {
+                const st = redStatus(d.iucn);
+                if (!st) return;
+                const k = d.name + '|' + st;
+                if (!reds[k]) reds[k] = { name: d.name, img: d.img, lat: d.lat, lng: d.lng, loc: d.loc, st, count: 0 };
+                reds[k].count++;
+            });
+            const list = Object.values(reds).sort((a, b) => RED_ORDER[a.st] - RED_ORDER[b.st] || b.count - a.count).slice(0, 12);
+            const box = document.getElementById('red-box');
+            box.innerHTML = list.length ? list.map((r, i) => `
+                <div class="ra-row" data-ra="${i}">
+                    <img src="${r.img || IMG_FALLBACK}" onerror="this.onerror=null;this.src=IMG_FALLBACK;">
+                    <div class="ra-name">${r.name}<span class="ra-loc">${r.loc}</span></div>
+                    <span class="badge ${RED[r.st]}">${r.st}</span>
+                    <span style="font-size:0.62rem;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">×${r.count}</span>
+                </div>`).join('') : '<div class="ra-empty">Серед поточних знахідок загрозливих видів (CR/EN/VU) не виявлено — або ввімкніть фільтр Red Alert на панелі знизу.</div>';
+            box.querySelectorAll('.ra-row').forEach((el, i) => {
+                el.onclick = () => { state.map.flyTo([list[i].lat, list[i].lng], 10); openDive(list[i]); };
+            });
+        }
+
+        // ===== Часова шкала: спарклайн 48 год + активність по годинах доби =====
+        function renderTimeline() {
+            const spark = document.getElementById('spark48');
+            const hist = document.getElementById('hist24');
+            const cap = document.getElementById('spark-cap');
+            if (!state.trend.length) {
+                spark.innerHTML = ''; hist.innerHTML = '';
+                cap.innerText = 'Немає даних потоку за 48 год.';
+                return;
+            }
+            const b48 = state.trend.map(x => x.c);
+            while (b48.length < 48) b48.unshift(0);
+            const b24 = new Array(24).fill(0);
+            state.trend.forEach(x => { b24[new Date(x.t).getUTCHours()] += x.c; });
+            const m48 = Math.max(...b48, 1);
+            spark.innerHTML = b48.map((c, i) => `<i style="height:${Math.max(5, Math.round(c / m48 * 100))}%;opacity:${c ? 1 : 0.22}" title="${i === 47 ? 'менше години тому' : (47 - i) + ' год тому'} — ${c} знахід."></i>`).join('');
+            const m24 = Math.max(...b24, 1);
+            const peak = b24.indexOf(m24);
+            hist.innerHTML = b24.map((c, h) => `<i style="height:${Math.max(5, Math.round(c / m24 * 100))}%;opacity:${c ? 1 : 0.3};${c === m24 ? 'background:var(--c-birds)' : ''}" title="${String(h).padStart(2, '0')}:00 UTC — ${c} знахід."></i>`).join('');
+            cap.innerHTML = `Пік доби: <b>${String(peak).padStart(2, '0')}:00 UTC</b> · Потік iNaturalist за 48 год: <b>${fmtN(state.trendTotal)}</b> знахідок — реальні годинні підрахунки API.`;
+        }
+
+        // ===== Геопульс 2.0: топ-країн GBIF =====
+        function renderGeo() {
+            const el = document.getElementById('geo2');
+            if (!state.geo.length) {
+                el.innerHTML = '<div class="ra-empty">Фасети GBIF недоступні.</div>';
+                return;
+            }
+            const max = state.geo[0].count || 1;
+            el.innerHTML = state.geo.map((g, i) => {
+                const nm = COUNTRY_UA[g.code] || g.code;
+                return `<div class="geo-row"><span class="geo-rank">${String(i + 1).padStart(2, '0')}</span><span class="geo-name" title="${nm} (${g.code})">${nm}</span><div class="geo-bar"><div class="geo-fill" style="width:${Math.max(2, Math.round(g.count / max * 100))}%"></div></div><span class="geo-count">${fmtN(g.count)}</span></div>`;
+            }).join('');
         }
 
         document.querySelectorAll('.btn[data-type]').forEach(b => {
